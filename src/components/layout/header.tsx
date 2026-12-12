@@ -11,11 +11,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 // label rolls over to its alternate on hover, as in the template nav
 const navLinks = [
   { href: '/standings', label: 'Standings', alt: 'Table' },
-  { href: '/matches', label: 'Matches', alt: 'Fixtures' },
   { href: '/teams', label: 'Teams', alt: 'Clubs' },
   { href: '/players', label: 'Players', alt: 'Squads' },
   { href: '/stats', label: 'Stats', alt: 'Leaders' },
   { href: '/brackets', label: 'Brackets', alt: 'Knockouts' },
+  { href: '/matches', label: 'Matches', alt: 'Fixtures' },
 ];
 
 export function BrandMark({ className }: Readonly<{ className?: string }>) {
