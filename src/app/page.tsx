@@ -6,6 +6,7 @@ import * as XLSX from 'xlsx';
 import { useSeason } from '@/contexts/season-context';
 import { useData } from '@/hooks/use-data';
 import { useAbout } from '@/hooks/use-about';
+import { getImageUrl } from '@/lib/utils';
 
 function AnnouncementBanner() {
   const { globalAnnouncement } = useSeason();
@@ -205,6 +206,31 @@ export default function Home() {
         f('rec').textContent = `W ${t.stats.matchesWon || 0} · D ${t.stats.matchesDrawn || 0} · L ${t.stats.matchesLost || 0} · GD ${gd > 0 ? '+' : ''}${gd}`;
         f('mp').textContent = `${t.stats.matchesPlayed || 0} MP`;
         row.setAttribute('href', `/teams/${t.id}`);
+      });
+
+      // Golden Boot: top three scorers as flip cards; hidden until someone has scored.
+      const scorers = players.filter((p) => (p.goals || 0) > 0)
+        .sort((a, b) => (b.goals || 0) - (a.goals || 0) || (b.assists || 0) - (a.assists || 0) || a.name.localeCompare(b.name))
+        .slice(0, 3);
+      const boot = doc.querySelector<HTMLElement>('[data-dfpl-scorers]');
+      if (boot) boot.hidden = scorers.length === 0;
+      doc.querySelectorAll<HTMLElement>('[data-dfpl-scorer]').forEach((card, i) => {
+        const p = scorers[i];
+        card.hidden = !p;
+        if (!p) return;
+        const fill = (k: string, v: string) => card.querySelectorAll(`[data-f="${k}"]`).forEach((el) => { el.textContent = v; });
+        fill('name', p.name);
+        fill('team', teamName(p.teamId));
+        fill('goals', String(p.goals || 0));
+        fill('assists', String(p.assists || 0));
+        // a player is counted as playing every match their team has played
+        fill('mp', String(teams.find((t) => t.id === p.teamId)?.stats.matchesPlayed || 0));
+        const photo = card.querySelector<HTMLImageElement>('[data-f="photo"]');
+        if (photo) {
+          photo.hidden = !p.avatarUrl;
+          photo.onerror = () => { photo.hidden = true; };
+          if (p.avatarUrl) photo.src = getImageUrl(p.avatarUrl).imageUrl;
+        }
       });
 
       // Results ticker: live first, then the latest results, then what's next. Built with
