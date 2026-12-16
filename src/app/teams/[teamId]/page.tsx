@@ -254,7 +254,7 @@ export default function TeamDetailPage() {
   }, [team, matches]);
 
   if (loading) {
-    return <div className="container mx-auto px-4 py-8"><Skeleton className="h-96 w-full" /></div>
+    return <div className="container mx-auto px-[var(--pad)] py-8"><Skeleton className="h-96 w-full" /></div>
   }
 
   if (!team) {
@@ -348,7 +348,7 @@ export default function TeamDetailPage() {
   ];
 
   return (
-    <div className="container mx-auto px-4 py-8 pt-32">
+    <div className="container mx-auto px-[var(--pad)] py-8 pt-32">
       <div className="flex flex-col md:flex-row items-center gap-8 mb-16 relative">
         <div className="absolute inset-0 bg-accent/5 blur-[120px] rounded-full -z-10 pointer-events-none" />
         <TiltCard className="shrink-0 rounded-full" borderGlowColor="hsl(var(--vermilion)/0.25)">

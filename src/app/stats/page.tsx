@@ -95,7 +95,7 @@ export default function StatisticsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-12 space-y-10">
+      <div className="container mx-auto px-[var(--pad)] py-12 space-y-10">
         <Skeleton className="h-12 w-64 opacity-20" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <Skeleton className="h-[600px] w-full opacity-10" />
@@ -106,7 +106,7 @@ export default function StatisticsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10 space-y-12">
+    <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10 space-y-12">
       <ScrollReveal className="text-center md:text-left">
         <div>
         <FadeUp delay={0.1}>

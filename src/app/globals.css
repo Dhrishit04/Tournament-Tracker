@@ -56,6 +56,10 @@
     color-scheme: dark;
   }
 
+  /* very wide screens: grow the rem scale so page columns and type don't sit tiny in the middle */
+  @media (min-width: 2000px) { html { font-size: 112.5%; } }
+  @media (min-width: 2400px) { html { font-size: 125%; } }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-weight: 300;

@@ -124,7 +124,7 @@ export default function BracketPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10 space-y-16">
+    <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10 space-y-16">
       <div className="text-center">
         <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3">The Championship <span className="text-gradient-purple">Road</span></h1>
         <p className="text-muted-foreground text-lg">Elimination Protocol Active</p>

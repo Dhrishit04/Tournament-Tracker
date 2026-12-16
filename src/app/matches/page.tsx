@@ -164,7 +164,7 @@ export default function MatchesPage() {
 
     if (pageLoading) {
         return (
-            <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10">
+            <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10">
                 <FadeUp delay={0.1}>
                     <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3 flex flex-wrap gap-[0.2em]">
                         Match <span className="text-gradient-purple">Center</span>
@@ -198,7 +198,7 @@ export default function MatchesPage() {
     const showVenue = currentSeason?.matchConfig.showVenue ?? true;
 
     return (
-        <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10">
+        <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10">
             <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}

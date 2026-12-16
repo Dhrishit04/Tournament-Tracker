@@ -17,7 +17,7 @@ export default function TeamsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10">
+      <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10">
         <div className="mb-12 text-center md:text-left">
           <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3">Club <span className="text-gradient-purple">Directory</span></h1>
           <div className="mt-4 k-eyebrow">
@@ -43,7 +43,7 @@ export default function TeamsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10">
+    <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10">
       <div className="mb-12 text-center md:text-left">
         <FadeUp delay={0.1}>
           <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3 flex flex-wrap gap-[0.2em] justify-center md:justify-start">

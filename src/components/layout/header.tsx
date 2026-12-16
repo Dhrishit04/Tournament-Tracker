@@ -85,7 +85,7 @@ export function Header() {
           <span className="k-brand-tx"><b>DFPL</b><i>DONGRE FOOTBALL PREMIER LEAGUE</i></span>
         </Link>
 
-        <nav ref={navRef} className="relative ml-auto hidden gap-[clamp(18px,2.2vw,40px)] lg:flex">
+        <nav ref={navRef} className="relative ml-auto hidden gap-[clamp(18px,2.2vw,40px)] xl:flex">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href} className={cn('k-link', isOn(link.href) && 'on')}>
               <span>{link.label}</span><span className="alt">{link.alt}</span>
@@ -94,7 +94,7 @@ export function Header() {
           <span aria-hidden className="k-nav-ink" style={{ width: ink?.w ?? 0, transform: `translateX(${ink?.x ?? 0}px)`, opacity: ink ? 1 : 0 }} />
         </nav>
 
-        <div className="ml-auto flex items-center gap-3 lg:ml-[clamp(18px,2.6vw,42px)]">
+        <div className="ml-auto flex items-center gap-3 xl:ml-[clamp(18px,2.6vw,42px)]">
           {isAdmin ? (
             <>
               <Link href="/admin" className="k-cta hidden sm:inline-flex"><span>Admin</span></Link>
@@ -105,7 +105,7 @@ export function Header() {
           )}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <button type="button" className={cn('k-burger ml-2 lg:hidden', mobileMenuOpen && 'active')} aria-label="Menu"><i /><i /></button>
+              <button type="button" className={cn('k-burger ml-2 xl:hidden', mobileMenuOpen && 'active')} aria-label="Menu"><i /><i /></button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[min(84vw,360px)] border-l border-hair-soft bg-ink/[.98] px-[var(--pad)] pt-[calc(var(--nav-h)+28px)]">
               <SheetHeader className="sr-only"><SheetTitle>Navigate</SheetTitle><SheetDescription>Explore the tournament record.</SheetDescription></SheetHeader>
