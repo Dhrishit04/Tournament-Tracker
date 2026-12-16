@@ -8,9 +8,16 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
+// Only the numbers the prompt uses: full docs carry base64 logos/avatars that blow the model's context.
 const AnalyzeSeasonInputSchema = z.object({
-  teams: z.array(z.any()),
-  players: z.array(z.any()),
+  teams: z.array(z.object({
+    name: z.string(),
+    played: z.number(), won: z.number(), drawn: z.number(), lost: z.number(),
+    goalsFor: z.number(), goalsAgainst: z.number(),
+  })).max(64),
+  players: z.array(z.object({
+    name: z.string(), team: z.string(), goals: z.number(), assists: z.number(),
+  })).max(40),
   seasonName: z.string(),
 });
 export type AnalyzeSeasonInput = z.infer<typeof AnalyzeSeasonInputSchema>;
@@ -36,11 +43,11 @@ const prompt = ai.definePrompt({
 You will analyze the following data for {{seasonName}} and provide a professional, tech-forward status report.
 
 Teams Data: {{#each teams}}
-- {{name}}: Played {{stats.matchesPlayed}}, Won {{stats.matchesWon}}, Goals {{stats.totalGoals}}
+- {{name}}: P {{played}}, W {{won}}, D {{drawn}}, L {{lost}}, GF {{goalsFor}}, GA {{goalsAgainst}}
 {{/each}}
 
-Players Data: {{#each players}}
-- {{name}} ({{teamId}}): Goals {{goals}}, Assists {{assists}}
+Top Players (by goal contributions): {{#each players}}
+- {{name}} ({{team}}): Goals {{goals}}, Assists {{assists}}
 {{/each}}
 
 Focus on momentum, clinical finishing, and defensive stability. Be concise and use a tone that matches a premium sports management app.`,
