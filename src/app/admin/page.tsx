@@ -107,9 +107,22 @@ export default function AdminDashboardPage() {
     if (!currentSeason) return;
     setIsAnalyzing(true);
     try {
+      const teamName = new Map(teams.map((t) => [t.id, t.name]));
       const result = await analyzeSeason({
-        teams,
-        players,
+        teams: teams.map((t) => ({
+          name: t.name,
+          played: t.stats?.matchesPlayed ?? 0,
+          won: t.stats?.matchesWon ?? 0,
+          drawn: t.stats?.matchesDrawn ?? 0,
+          lost: t.stats?.matchesLost ?? 0,
+          goalsFor: t.stats?.totalGoals ?? 0,
+          goalsAgainst: t.stats?.goalsAgainst ?? 0,
+        })),
+        players: players
+          .map((p) => ({ name: p.name, team: teamName.get(p.teamId) ?? 'Free agent', goals: p.goals ?? 0, assists: p.assists ?? 0 }))
+          .filter((p) => p.goals + p.assists > 0)
+          .sort((a, b) => b.goals + b.assists - (a.goals + a.assists))
+          .slice(0, 40),
         seasonName: currentSeason.name
       });
       setAiReport(result);
