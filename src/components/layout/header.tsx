@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -38,6 +38,20 @@ export function Header() {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [stuck, setStuck] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const [ink, setInk] = useState<{ x: number; w: number } | null>(null);
+
+  // park the underline under the active link; it slides there on route change
+  useEffect(() => {
+    const place = () => {
+      const on = navRef.current?.querySelector<HTMLElement>('.k-link.on');
+      setInk(on ? { x: on.offsetLeft, w: on.offsetWidth } : null);
+    };
+    place();
+    window.addEventListener('resize', place);
+    document.fonts?.ready.then(place);
+    return () => window.removeEventListener('resize', place);
+  }, [pathname]);
 
   useEffect(() => {
     let last = window.scrollY;
@@ -71,12 +85,13 @@ export function Header() {
           <span className="k-brand-tx"><b>DFPL</b><i>DONGRE FOOTBALL PREMIER LEAGUE</i></span>
         </Link>
 
-        <nav className="ml-auto hidden gap-[clamp(18px,2.2vw,40px)] lg:flex">
+        <nav ref={navRef} className="relative ml-auto hidden gap-[clamp(18px,2.2vw,40px)] lg:flex">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href} className={cn('k-link', isOn(link.href) && 'on')}>
               <span>{link.label}</span><span className="alt">{link.alt}</span>
             </Link>
           ))}
+          <span aria-hidden className="k-nav-ink" style={{ width: ink?.w ?? 0, transform: `translateX(${ink?.x ?? 0}px)`, opacity: ink ? 1 : 0 }} />
         </nav>
 
         <div className="ml-auto flex items-center gap-3 lg:ml-[clamp(18px,2.6vw,42px)]">

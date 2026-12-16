@@ -82,7 +82,7 @@ export function AthleteCardDialog({ player, team, isOpen, onClose }: Readonly<At
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.1 }}
                     className={cn(
-                      "relative w-28 h-28 md:w-32 md:h-32 rounded-3xl overflow-hidden border-4 shadow-2xl transition-all duration-700",
+                      "k-shine relative w-28 h-28 md:w-32 md:h-32 rounded-3xl overflow-hidden border-4 shadow-2xl transition-all duration-700",
                       isClassA ? "border-accent shadow-accent/30" : "border-white/10"
                     )}
                   >

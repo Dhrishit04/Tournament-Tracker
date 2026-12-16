@@ -15,15 +15,30 @@ import { useSeason } from '@/contexts/season-context';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getImageUrl, cn } from '@/lib/utils';
 import { MatchDetailsDialog } from '@/components/matches/match-details-dialog';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { FadeUp } from '@/components/ui/animations';
 
+// a broadcast "on air" light: a slow breathe, not a flash
 function LivePulse() {
+    return <span className="mr-1.5 inline-flex h-1.5 w-1.5 rounded-full bg-white animate-[k-breathe_2.4s_ease-in-out_infinite]" />;
+}
+
+// only the digit that changed turns over, like a scoreboard
+function ScoreDigit({ value, className }: Readonly<{ value: number; className?: string }>) {
     return (
-        <div className="relative flex h-2 w-2 mr-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-        </div>
+        <span className={cn('relative inline-flex overflow-hidden', className)}>
+            <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                    key={value}
+                    initial={{ y: '-100%', opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: '100%', opacity: 0 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                >
+                    {value}
+                </motion.span>
+            </AnimatePresence>
+        </span>
     );
 }
 
@@ -52,13 +67,13 @@ function MatchCard({ match, onCardClick, teams, isGroupMode, showVenue }: Readon
                             <span className="font-bold uppercase tracking-widest text-[9px] opacity-60 group-hover:text-accent transition-colors">{format(new Date(match.date), 'EEE, MMM d')}</span>
                             <div className="flex items-center gap-1.5">
                                 {match.isExtraTime && match.status === 'LIVE' && (
-                                    <Badge className="bg-accent text-white text-[8px] h-5 font-black animate-pulse border-none">ET</Badge>
+                                    <Badge className="bg-accent text-white text-[8px] h-5 font-black border-none">ET</Badge>
                                 )}
                                 <Badge
                                     variant={match.status === 'FINISHED' ? 'secondary' : 'default'}
                                     className={cn(
                                         match.status === 'UPCOMING' ? 'bg-accent/10 text-accent border-accent/20' : '',
-                                        match.status === 'LIVE' ? 'bg-red-500 text-white animate-pulse border-none' : '',
+                                        match.status === 'LIVE' ? 'bg-red-500 text-white border-none' : '',
                                         "text-[9px] uppercase font-black px-2 py-0.5 tracking-widest"
                                     )}
                                 >
@@ -86,12 +101,19 @@ function MatchCard({ match, onCardClick, teams, isGroupMode, showVenue }: Readon
                                 {match.status === 'FINISHED' || match.status === 'LIVE' ? (
                                     <div className="flex flex-col items-center gap-1">
                                         <div className="flex items-center justify-center gap-2 text-xl md:text-2xl font-black font-mono tracking-tighter bg-black/40 px-3 py-1 rounded-xl border border-white/10 shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]">
-                                            <span className={cn(match.homeScore! > match.awayScore! ? "text-accent drop-shadow-[0_0_8px_hsl(var(--vermilion)/0.6)]" : "text-white/80")}>{match.homeScore ?? '0'}</span>
+                                            <ScoreDigit value={match.homeScore ?? 0} className={cn(match.homeScore! > match.awayScore! ? "text-accent drop-shadow-[0_0_8px_hsl(var(--vermilion)/0.6)]" : "text-white/80")} />
                                             <span className="text-white/10 font-sans font-normal">-</span>
-                                            <span className={cn(match.awayScore! > match.homeScore! ? "text-accent drop-shadow-[0_0_8px_hsl(var(--vermilion)/0.6)]" : "text-white/80")}>{match.awayScore ?? '0'}</span>
+                                            <ScoreDigit value={match.awayScore ?? 0} className={cn(match.awayScore! > match.homeScore! ? "text-accent drop-shadow-[0_0_8px_hsl(var(--vermilion)/0.6)]" : "text-white/80")} />
                                         </div>
                                         {match.isExtraTime && (
                                             <span className="text-[7px] font-black text-accent uppercase tracking-widest bg-accent/10 px-1.5 rounded-full border border-accent/20">AET</span>
+                                        )}
+                                        {match.status === 'FINISHED' && !match.isExtraTime && (
+                                            <motion.span
+                                                initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+                                                transition={{ duration: 0.8, delay: 0.4 }}
+                                                className="text-[7px] font-black uppercase tracking-[0.3em] text-white/35"
+                                            >FT</motion.span>
                                         )}
                                     </div>
                                 ) : (
