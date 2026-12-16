@@ -155,7 +155,7 @@ function MoveMark({ by }: Readonly<{ by?: number }>) {
     const up = by > 0;
     return (
         <span
-            className={cn('k-move ml-1 align-middle text-[9px] font-black', up ? 'text-green-500' : 'text-red-500')}
+            className={cn('k-move block text-[8px] font-black leading-none sm:ml-1 sm:inline-block sm:align-middle sm:text-[9px]', up ? 'text-green-500' : 'text-red-500')}
             style={{ '--k-from': up ? '4px' : '-4px' } as React.CSSProperties}
             title={`${up ? 'Up' : 'Down'} ${Math.abs(by)} since the last matchday`}
         >
@@ -170,7 +170,7 @@ function goalDifferenceClass(gd: number) {
     return "";
 }
 
-function StandingsTable({ standings, isAdmin, onEditClick, moves }: Readonly<{ standings: Standing[], isAdmin: boolean, onEditClick: (id: string) => void, moves: Map<string, number> }>) {
+function StandingsTable({ standings, isAdmin, onEditClick, moves, zone = 0 }: Readonly<{ standings: Standing[], isAdmin: boolean, onEditClick: (id: string) => void, moves: Map<string, number>, zone?: number }>) {
     return (
         <div className="overflow-x-auto custom-scrollbar">
             <Table className="[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4">
@@ -192,7 +192,15 @@ function StandingsTable({ standings, isAdmin, onEditClick, moves }: Readonly<{ s
                 <TableBody>
                     {standings.map((standing, idx) => (
                         <TableRow key={standing.team.id} className="border-white/5 transition-all duration-300 hover:bg-accent/5 hover:shadow-[inset_2px_0_0_0_hsl(var(--accent))] relative group">
-                            <TableCell className="font-black text-center text-sm whitespace-nowrap"><span className="opacity-40">{standing.rank}</span><MoveMark by={moves.get(standing.team.id)} /></TableCell>
+                            <TableCell className="relative font-black text-center text-sm sm:whitespace-nowrap">
+                                {standing.rank <= zone && (
+                                    // semi-final places: a hairline that rises up the row edge once
+                                    <motion.span aria-hidden title="Semi-final place"
+                                        initial={{ scaleY: 0, opacity: 0 }} whileInView={{ scaleY: 1, opacity: 1 }} viewport={{ once: true }}
+                                        transition={{ duration: 0.7, delay: 0.5 + idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                                        className="absolute left-0 inset-y-2 w-0.5 rounded-full bg-vermilion/70" />
+                                )}
+                                <span className="opacity-40">{standing.rank}</span><MoveMark by={moves.get(standing.team.id)} /></TableCell>
                             <TableCell>
                                 <TeamCell team={standing.team} />
                             </TableCell>
@@ -391,6 +399,7 @@ export default function StandingsPage() {
                                 isAdmin={isAdmin}
                                 onEditClick={handleEditClick}
                                 moves={moves}
+                                zone={4}
                             />
                         ) : (
                             <p className="text-muted-foreground text-center py-20 font-bold uppercase tracking-widest text-xs opacity-30">No teams found for this season.</p>
