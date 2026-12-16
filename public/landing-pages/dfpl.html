@@ -1028,9 +1028,67 @@ body:not(.is-locked) .dribble{ opacity:1; }
   transition:opacity .25s, transform .5s var(--ease-out); }
 .card:hover::after{ opacity:1; transform:perspective(300px) translateY(0) rotate(-12deg) rotateY(0); }
 
+/* 7 · results ticker: a broadcast strip that rides under the bar (filled by the app) */
+.ticker{ position:fixed; top:var(--nav-h); left:0; width:var(--vw,100%); height:30px; z-index:49;
+  display:flex; align-items:center; overflow:hidden;
+  background:rgba(5,7,10,.72); border-block:1px solid var(--line-soft);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:transform .55s var(--ease); }
+.ticker[hidden]{ display:none; }
+.nav.hide + .ticker{ transform:translate3d(0,calc(-100% - var(--nav-h)),0); }
+.ticker:not([hidden]) ~ .page .hero-top{ padding-top:calc(var(--nav-h) + 30px + clamp(12px,2.6vh,34px)); }
+.tk-tag{ flex:0 0 auto; align-self:stretch; display:flex; align-items:center; gap:8px; padding:0 16px 0 var(--pad);
+  font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--bone);
+  background:var(--ink); border-right:1px solid var(--line); }
+.tk-tag::before, .db-clock::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--vermilion);
+  box-shadow:0 0 10px rgba(224,35,28,.8); animation:tk-pulse 1.6s ease-in-out infinite; }
+.tk-view{ flex:1; min-width:0; overflow:hidden;
+  -webkit-mask:linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+          mask:linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+.tk-track{ display:flex; width:max-content; animation:tk-run var(--dur,40s) linear infinite; }
+.ticker:hover .tk-track, .ticker:focus-within .tk-track{ animation-play-state:paused; }
+.tk-track a{ display:flex; align-items:center; gap:10px; padding:0 22px; white-space:nowrap;
+  font-family:'Barlow Condensed','Onest',sans-serif; font-size:14px; letter-spacing:.06em; color:var(--bone-dim);
+  border-right:1px solid var(--line-soft); transition:color .3s; }
+.tk-track a:hover{ color:var(--bone); }
+.tk-track em{ font-family:'Onest',sans-serif; font-style:normal; font-size:9px; font-weight:500; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--muted); }
+.tk-track .live em{ color:var(--vermilion); }
+.tk-track b{ font-weight:500; color:var(--bone); font-variant-numeric:tabular-nums; }
+@keyframes tk-run{ to{ transform:translate3d(-50%,0,0); } }
+@keyframes tk-pulse{ 50%{ opacity:.3; } }
+
+/* 8 · floodlights: four pylons kick on, one after another, as the curtain lifts */
+.floods{ position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+.floods i{ position:absolute; top:-3%; left:var(--x); width:min(40vw,560px); height:115%; margin-left:max(-20vw,-280px);
+  opacity:0; transform-origin:50% 0; transform:rotate(var(--a));
+  background:conic-gradient(from 166deg at 50% 0, transparent, rgba(255,244,226,.16) 14deg, rgba(255,250,240,.24) 14deg 14.6deg,
+    rgba(255,244,226,.16) 14.6deg 28deg, transparent 28deg);
+  -webkit-mask:linear-gradient(#000, rgba(0,0,0,.5) 40%, transparent 85%);
+          mask:linear-gradient(#000, rgba(0,0,0,.5) 40%, transparent 85%); }
+.floods i::before{ content:''; position:absolute; left:50%; top:0; width:44px; height:20px; margin-left:-22px; border-radius:50%;
+  background:radial-gradient(#fffaf0, rgba(255,244,226,.5) 40%, transparent 72%); filter:blur(2px); }
+.floods i:nth-child(1){ --x:3%;  --a:-34deg; --dl:.15s; }
+.floods i:nth-child(2){ --x:22%; --a:-12deg; --dl:.55s; }
+.floods i:nth-child(3){ --x:78%; --a:12deg;  --dl:.85s; }
+.floods i:nth-child(4){ --x:97%; --a:34deg;  --dl:1.2s; }
+#pre.done ~ .page .floods i{ animation:fl-on 1.4s linear var(--dl) both, fl-hum 6s ease-in-out calc(var(--dl) + 1.4s) infinite; }
+@keyframes fl-on{ 0%{ opacity:0 } 7%{ opacity:.75 } 11%{ opacity:.05 } 20%{ opacity:.9 } 24%{ opacity:.25 } 34%,100%{ opacity:1 } }
+@keyframes fl-hum{ 0%,100%{ opacity:1 } 50%{ opacity:.8 } }
+@media (max-width:760px){ .floods i:nth-child(2), .floods i:nth-child(3){ display:none; } }
+
+/* 9 · match clock under the touchline net: the scroll is the ninety minutes */
+.db-clock{ position:absolute; right:-3px; bottom:-46px; display:flex; align-items:center; gap:5px; white-space:nowrap;
+  font-family:'Barlow Condensed','Onest',sans-serif; font-size:13px; font-weight:500; letter-spacing:.06em;
+  font-style:normal; color:var(--bone); font-variant-numeric:tabular-nums; text-shadow:0 0 12px rgba(0,0,0,.9); }
+.dribble.scored .db-clock{ color:var(--vermilion); }
+
 @media (prefers-reduced-motion:reduce){
   .flares, .goal-fx i, .db-ball.hop::before{ display:none; animation:none; }
   .tactics .ln{ stroke-dashoffset:0; } .tactics .pl, .tactics .bl{ opacity:1; }
+  .tk-track{ animation:none; } .tk-view{ overflow-x:auto; }
+  .tk-tag::before, .db-clock::before{ animation:none; }
+  #pre.done ~ .page .floods i{ animation:none; opacity:1; }
 }
 </style>
 </head>
@@ -1041,7 +1099,7 @@ body:not(.is-locked) .dribble{ opacity:1; }
 <div id="vignette"></div>
 <div id="grain"></div>
 <div class="cur-dot" id="cursor"></div>
-<div class="dribble" id="dribble" aria-hidden="true"><i class="db-net"></i><b class="db-ball"></b></div>
+<div class="dribble" id="dribble" aria-hidden="true"><i class="db-net"></i><b class="db-ball"></b><i class="db-clock">00'</i></div>
 <div class="goal-fx" id="goal-fx" aria-hidden="true"><div class="goal-word">GOAL<span>ゴール</span></div></div>
 
 <!-- ============================================================ preloader -->
@@ -1078,11 +1136,16 @@ body:not(.is-locked) .dribble{ opacity:1; }
   </nav>
   <button class="nav-burger" aria-label="Menu" data-cursor><i></i><i></i></button>
 </header>
+<div class="ticker" data-dfpl-ticker hidden>
+  <span class="tk-tag">Matchday</span>
+  <div class="tk-view"><div class="tk-track" aria-label="Latest results and fixtures"></div></div>
+</div>
 
 <div class="page" id="top">
 
 <!-- ============================================================ hero -->
 <section class="hero" id="hero" data-cam="0">
+  <div class="floods" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="hero-top">
     <div class="eyebrow" data-rv="fade"><span class="dot"></span> <span data-dfpl="season">Dongre Football Premier League</span></div>
     <h1 class="display h-hero">
@@ -4876,7 +4939,7 @@ function wireReplay() {
 /* 2 · the dribbled scroll ball */
 function wireDribble() {
   const wrap = $('#dribble'); if (!wrap) return;
-  const ball = wrap.querySelector('.db-ball');
+  const ball = wrap.querySelector('.db-ball'), clock = wrap.querySelector('.db-clock');
   const secs = $$('.hero, .sec, .foot');
   let last = -1, queued = false;
   const paint = () => {
@@ -4886,6 +4949,10 @@ function wireDribble() {
     ball.style.setProperty('--y', (k * (wrap.clientHeight - 14)).toFixed(1) + 'px');
     ball.style.setProperty('--r', (scrollY * .6 % 360).toFixed(1) + 'deg');
     wrap.classList.toggle('scored', k > .985);
+    const min = Math.round(k * 90);
+    if (k > .985) clock.textContent = 'FT';
+    else if (min === 45) clock.textContent = 'HT';
+    else clock.textContent = String(min).padStart(2, '0') + "'";
     let n = 0; secs.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * .5) n = i; });
     if (n !== last) {
       if (last >= 0 && !REDUCE) { ball.classList.toggle('hop', false); void ball.offsetWidth; ball.classList.add('hop'); }
