@@ -126,7 +126,7 @@ export default function PlayersPage() {
   const getTeamName = (teamId: string) => teams.find(t => t.id === teamId)?.name || 'N/A';
 
   return (
-    <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10 space-y-10">
+    <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10 space-y-10">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}

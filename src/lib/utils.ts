@@ -15,7 +15,8 @@ export function getImageUrl(url?: string) {
     return { imageUrl: placeholder.imageUrl, imageHint: placeholder.imageHint };
   }
   // Fallback for not found or undefined url
-  return { imageUrl: 'https://placehold.co/80x80', imageHint: 'placeholder' };
+  // png: next/image rejects placehold.co's default SVG with a 400
+  return { imageUrl: 'https://placehold.co/80x80/png', imageHint: 'placeholder' };
 }
 
 /** Picks one of the 4 bundled placeholder images (1-4) for a new team or player. */

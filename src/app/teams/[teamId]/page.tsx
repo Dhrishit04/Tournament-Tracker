@@ -20,7 +20,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { AthleteCardDialog } from '@/components/players/athlete-card-dialog';
-import { CountUp } from '@/components/ui/animations';
+import { CountUp, TiltCard } from '@/components/ui/animations';
+import { motion } from 'framer-motion';
 
 const playerEditSchema = z.object({
   age: z.coerce.number().min(1, 'Age is required'),
@@ -253,7 +254,7 @@ export default function TeamDetailPage() {
   }, [team, matches]);
 
   if (loading) {
-    return <div className="container mx-auto px-4 py-8"><Skeleton className="h-96 w-full" /></div>
+    return <div className="container mx-auto px-[var(--pad)] py-8"><Skeleton className="h-96 w-full" /></div>
   }
 
   if (!team) {
@@ -347,12 +348,14 @@ export default function TeamDetailPage() {
   ];
 
   return (
-    <div className="container mx-auto px-4 py-8 pt-32">
+    <div className="container mx-auto px-[var(--pad)] py-8 pt-32">
       <div className="flex flex-col md:flex-row items-center gap-8 mb-16 relative">
         <div className="absolute inset-0 bg-accent/5 blur-[120px] rounded-full -z-10 pointer-events-none" />
-        <div className="relative w-40 h-40 rounded-full overflow-hidden border-4 border-accent shadow-2xl shadow-accent/20 shrink-0">
-          <Image src={logo.imageUrl} alt={`${team.name} logo`} fill className="object-cover" />
-        </div>
+        <TiltCard className="shrink-0 rounded-full" borderGlowColor="hsl(var(--vermilion)/0.25)">
+          <div className="relative w-40 h-40 rounded-full overflow-hidden border-4 border-accent shadow-2xl shadow-accent/20">
+            <Image src={logo.imageUrl} alt={`${team.name} logo`} fill className="object-cover" />
+          </div>
+        </TiltCard>
         <div className="text-center md:text-left space-y-4">
           <div className="space-y-1">
             <h1 className="text-6xl font-black font-headline italic tracking-tighter uppercase leading-none">{team.name}</h1>
@@ -372,13 +375,16 @@ export default function TeamDetailPage() {
             <div className="flex flex-col items-center md:items-start">
               <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Recent Form</p>
               <div className="flex gap-1.5">
-                {teamForm.length > 0 ? teamForm.map(({ matchId, result }) => (
-                  <div key={matchId} className={cn(
+                {teamForm.length > 0 ? teamForm.map(({ matchId, result }, i) => (
+                  <motion.div key={matchId}
+                    initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 + i * 0.09, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    className={cn(
                     "w-6 h-6 rounded flex items-center justify-center text-[10px] font-black",
                     FORM_BADGE[result]
                   )}>
                     {result}
-                  </div>
+                  </motion.div>
                 )) : <span className="text-[10px] font-bold opacity-30 italic">No matches recorded</span>}
               </div>
             </div>

@@ -24,7 +24,7 @@ function Section({ icon: Icon, title, children }: Readonly<{ icon: LucideIcon; t
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="container mx-auto px-4 py-16 pt-32 max-w-4xl space-y-12">
+    <div className="container mx-auto px-[var(--pad)] py-16 pt-32 max-w-4xl space-y-12">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

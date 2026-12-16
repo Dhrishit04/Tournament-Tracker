@@ -19,9 +19,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Pencil } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { FadeUp, CinematicFade } from '@/components/ui/animations';
+import { FadeUp, CinematicFade, CountUp } from '@/components/ui/animations';
 
-import type { Standing, Team, TeamStats } from '@/types';
+import type { Match, Standing, Team, TeamStats } from '@/types';
 import { useData } from '@/hooks/use-data';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -108,13 +108,69 @@ function StandingsEditForm({
     );
 }
 
+const pts = (s: TeamStats) => (s.matchesWon || 0) * 3 + (s.matchesDrawn || 0);
+const gd = (s: TeamStats) => (s.totalGoals || 0) - (s.goalsAgainst || 0);
+const byTable = (a: Team, b: Team) =>
+    pts(b.stats) - pts(a.stats) || gd(b.stats) - gd(a.stats) ||
+    (b.stats.totalGoals || 0) - (a.stats.totalGoals || 0) || a.name.localeCompare(b.name);
+
+/* Places gained (+) or lost (-) since the previous matchday: the table is rebuilt
+   with the latest day's results taken back out. Empty until two matchdays exist. */
+function tableMoves(teams: Team[], matches: Match[], groupOf: (t: Team) => string) {
+    const moves = new Map<string, number>();
+    const done = matches.filter(m => m.status === 'FINISHED');
+    const day = (m: Match) => new Date(m.date).toDateString();
+    const days = [...new Set(done.map(day))].sort((a, b) => +new Date(a) - +new Date(b));
+    if (days.length < 2) return moves;
+    const last = done.filter(m => day(m) === days[days.length - 1]);
+
+    const before = new Map(teams.map(t => [t.id, { ...t, stats: { ...t.stats } }]));
+    for (const m of last) {
+        for (const [id, f, a] of [[m.homeTeamId, m.homeScore ?? 0, m.awayScore ?? 0], [m.awayTeamId, m.awayScore ?? 0, m.homeScore ?? 0]] as const) {
+            const s = before.get(id)?.stats;
+            if (!s) continue;
+            s.matchesPlayed = (s.matchesPlayed || 0) - 1;
+            s.totalGoals = (s.totalGoals || 0) - f;
+            s.goalsAgainst = (s.goalsAgainst || 0) - a;
+            if (f > a) s.matchesWon = (s.matchesWon || 0) - 1;
+            else if (f < a) s.matchesLost = (s.matchesLost || 0) - 1;
+            else s.matchesDrawn = (s.matchesDrawn || 0) - 1;
+        }
+    }
+    const rank = (list: Team[]) => {
+        const r = new Map<string, number>(), seen = new Map<string, number>();
+        [...list].sort(byTable).forEach(t => {
+            const g = groupOf(t), n = (seen.get(g) || 0) + 1;
+            seen.set(g, n); r.set(t.id, n);
+        });
+        return r;
+    };
+    const now = rank(teams), then = rank([...before.values()]);
+    teams.forEach(t => moves.set(t.id, (then.get(t.id) || 0) - (now.get(t.id) || 0)));
+    return moves;
+}
+
+function MoveMark({ by }: Readonly<{ by?: number }>) {
+    if (!by) return null;
+    const up = by > 0;
+    return (
+        <span
+            className={cn('k-move block text-[8px] font-black leading-none sm:ml-1 sm:inline-block sm:align-middle sm:text-[9px]', up ? 'text-green-500' : 'text-red-500')}
+            style={{ '--k-from': up ? '4px' : '-4px' } as React.CSSProperties}
+            title={`${up ? 'Up' : 'Down'} ${Math.abs(by)} since the last matchday`}
+        >
+            {up ? '▲' : '▼'}{Math.abs(by)}
+        </span>
+    );
+}
+
 function goalDifferenceClass(gd: number) {
     if (gd > 0) return "text-blue-400";
     if (gd < 0) return "text-destructive";
     return "";
 }
 
-function StandingsTable({ standings, isAdmin, onEditClick }: Readonly<{ standings: Standing[], isAdmin: boolean, onEditClick: (id: string) => void }>) {
+function StandingsTable({ standings, isAdmin, onEditClick, moves, zone = 0 }: Readonly<{ standings: Standing[], isAdmin: boolean, onEditClick: (id: string) => void, moves: Map<string, number>, zone?: number }>) {
     return (
         <div className="overflow-x-auto custom-scrollbar">
             <Table className="[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4">
@@ -136,7 +192,15 @@ function StandingsTable({ standings, isAdmin, onEditClick }: Readonly<{ standing
                 <TableBody>
                     {standings.map((standing, idx) => (
                         <TableRow key={standing.team.id} className="border-white/5 transition-all duration-300 hover:bg-accent/5 hover:shadow-[inset_2px_0_0_0_hsl(var(--accent))] relative group">
-                            <TableCell className="font-black text-center text-sm opacity-40">{standing.rank}</TableCell>
+                            <TableCell className="relative font-black text-center text-sm sm:whitespace-nowrap">
+                                {standing.rank <= zone && (
+                                    // semi-final places: a hairline that rises up the row edge once
+                                    <motion.span aria-hidden title="Semi-final place"
+                                        initial={{ scaleY: 0, opacity: 0 }} whileInView={{ scaleY: 1, opacity: 1 }} viewport={{ once: true }}
+                                        transition={{ duration: 0.7, delay: 0.5 + idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                                        className="absolute left-0 inset-y-2 w-0.5 rounded-full bg-vermilion/70" />
+                                )}
+                                <span className="opacity-40">{standing.rank}</span><MoveMark by={moves.get(standing.team.id)} /></TableCell>
                             <TableCell>
                                 <TeamCell team={standing.team} />
                             </TableCell>
@@ -152,7 +216,7 @@ function StandingsTable({ standings, isAdmin, onEditClick }: Readonly<{ standing
                             )}>
                                 {standing.goalDifference > 0 ? `+${standing.goalDifference}` : standing.goalDifference}
                             </TableCell>
-                            <TableCell className="font-black text-center text-base text-accent">{standing.points}</TableCell>
+                            <TableCell className="font-black text-center text-base text-accent"><CountUp value={standing.points} /></TableCell>
                             {isAdmin && (
                                 <TableCell className="text-right">
                                     <Button variant="ghost" size="icon" onClick={() => onEditClick(standing.team.id)} className="hover:bg-accent/10 hover:text-accent h-8 w-8">
@@ -208,7 +272,7 @@ function LoadingSkeleton() {
 }
 
 export default function StandingsPage() {
-    const { teams, players, loading, updateTeam } = useData();
+    const { teams, players, matches, loading, updateTeam } = useData();
     const { currentSeason, loading: seasonLoading } = useSeason();
     const { isAdmin } = useAuth();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -270,6 +334,10 @@ export default function StandingsPage() {
         }
     }, [teams, isGroupMode]);
 
+    const moves = useMemo(
+        () => tableMoves(teams, matches, t => isGroupMode && t.group && t.group !== 'None' ? t.group : 'Unassigned'),
+        [teams, matches, isGroupMode]);
+
     const handleEditClick = (teamId: string) => {
         const teamToEdit = teams.find(t => t.id === teamId);
         if (teamToEdit) {
@@ -330,6 +398,8 @@ export default function StandingsPage() {
                                 standings={standingsData.standalone}
                                 isAdmin={isAdmin}
                                 onEditClick={handleEditClick}
+                                moves={moves}
+                                zone={4}
                             />
                         ) : (
                             <p className="text-muted-foreground text-center py-20 font-bold uppercase tracking-widest text-xs opacity-30">No teams found for this season.</p>
@@ -355,6 +425,7 @@ export default function StandingsPage() {
                             standings={standingsData.groups[key]}
                             isAdmin={isAdmin}
                             onEditClick={handleEditClick}
+                                moves={moves}
                         />
                     </CardContent>
                 </Card>
@@ -363,7 +434,7 @@ export default function StandingsPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10">
+        <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}

@@ -9,6 +9,10 @@ import { getImageUrl, cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSeason } from '@/contexts/season-context';
 import { FadeUp, CinematicFade, ScrollReveal } from '@/components/ui/animations';
+import { motion } from 'framer-motion';
+
+// bars and the leader's underline draw once, when the table comes into view
+const DRAW = { initial: { scaleX: 0 }, whileInView: { scaleX: 1 }, viewport: { once: true } } as const;
 
 function RankBadge({ idx }: Readonly<{ idx: number }>) {
   if (idx === 0) return <Trophy className="h-5 w-5 text-yellow-500 mx-auto" />;
@@ -32,6 +36,8 @@ function Leaderboard({ data, type, getTeamName }: Readonly<{ data: any[], type: 
       {data.map((player, idx) => {
         const avatar = getImageUrl(player.avatarUrl);
         const isTop3 = idx < 3;
+        const value: number = player[type] || 0;
+        const best: number = data[0]?.[type] || 0;
         return (
           <TableRow key={player.id} className="border-white/5 transition-all duration-300 hover:bg-accent/5 hover:shadow-[inset_2px_0_0_0_hsl(var(--accent))] relative group">
             <TableCell className="text-center">
@@ -43,7 +49,13 @@ function Leaderboard({ data, type, getTeamName }: Readonly<{ data: any[], type: 
                   <Image src={avatar.imageUrl} alt={player.name} fill className="object-cover" />
                 </div>
                 <div>
-                  <p className="font-bold text-sm uppercase tracking-tight">{player.name}</p>
+                  <p className="relative inline-block font-bold text-sm uppercase tracking-tight">
+                    {player.name}
+                    {idx === 0 && value > 0 && (
+                      <motion.span {...DRAW} transition={{ duration: 0.9, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                        className="absolute inset-x-0 -bottom-0.5 h-px origin-left bg-yellow-500" />
+                    )}
+                  </p>
                   <p className="text-[8px] font-black uppercase tracking-[0.2em] text-muted-foreground">Elite Athlete</p>
                 </div>
               </div>
@@ -56,7 +68,12 @@ function Leaderboard({ data, type, getTeamName }: Readonly<{ data: any[], type: 
                 "font-mono font-black text-lg",
                 isTop3 ? "text-accent" : "text-white/80"
               )}>
-                {type === 'goals' ? player.goals : player.assists}
+                {value}
+              </span>
+              <span className="mx-auto mt-1 block h-0.5 w-10 overflow-hidden rounded-full bg-white/5">
+                <motion.span {...DRAW} transition={{ duration: 0.9, delay: 0.2 + idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className={cn("block h-full origin-left", isTop3 ? "bg-accent" : "bg-white/40")}
+                  style={{ width: `${best ? (value / best) * 100 : 0}%` }} />
               </span>
             </TableCell>
           </TableRow>
@@ -78,7 +95,7 @@ export default function StatisticsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-12 space-y-10">
+      <div className="container mx-auto px-[var(--pad)] py-12 space-y-10">
         <Skeleton className="h-12 w-64 opacity-20" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <Skeleton className="h-[600px] w-full opacity-10" />
@@ -89,7 +106,7 @@ export default function StatisticsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-24 max-w-6xl relative z-10 space-y-12">
+    <div className="container mx-auto px-[var(--pad)] py-24 max-w-6xl relative z-10 space-y-12">
       <ScrollReveal className="text-center md:text-left">
         <div>
         <FadeUp delay={0.1}>

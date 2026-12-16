@@ -6,6 +6,7 @@ import * as XLSX from 'xlsx';
 import { useSeason } from '@/contexts/season-context';
 import { useData } from '@/hooks/use-data';
 import { useAbout } from '@/hooks/use-about';
+import { getImageUrl } from '@/lib/utils';
 
 function AnnouncementBanner() {
   const { globalAnnouncement } = useSeason();
@@ -185,8 +186,8 @@ export default function Home() {
       set('stat-goals', String(teams.reduce((n, t) => n + (t.stats.totalGoals || 0), 0)).padStart(2, '0'));
 
       const live = matches.find((m) => m.status === 'LIVE');
-      const last = [...finished].sort((a, b) => +new Date(b.date) - +new Date(a.date))[0];
-      const shown = live ?? last;
+      const recent = [...finished].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+      const shown = live ?? recent[0];
       set('latest', shown
         ? `${teamName(shown.homeTeamId)} ${shown.homeScore ?? 0}–${shown.awayScore ?? 0} ${teamName(shown.awayTeamId)}`
         : 'Match centre');
@@ -206,6 +207,70 @@ export default function Home() {
         f('mp').textContent = `${t.stats.matchesPlayed || 0} MP`;
         row.setAttribute('href', `/teams/${t.id}`);
       });
+
+      // Golden Boot: top three scorers as flip cards; hidden until someone has scored.
+      const scorers = players.filter((p) => (p.goals || 0) > 0)
+        .sort((a, b) => (b.goals || 0) - (a.goals || 0) || (b.assists || 0) - (a.assists || 0) || a.name.localeCompare(b.name))
+        .slice(0, 3);
+      const boot = doc.querySelector<HTMLElement>('[data-dfpl-scorers]');
+      if (boot) boot.hidden = scorers.length === 0;
+      doc.querySelectorAll<HTMLElement>('[data-dfpl-scorer]').forEach((card, i) => {
+        const p = scorers[i];
+        card.hidden = !p;
+        if (!p) return;
+        const fill = (k: string, v: string) => card.querySelectorAll(`[data-f="${k}"]`).forEach((el) => { el.textContent = v; });
+        fill('name', p.name);
+        fill('team', teamName(p.teamId));
+        fill('goals', String(p.goals || 0));
+        fill('assists', String(p.assists || 0));
+        // a player is counted as playing every match their team has played
+        fill('mp', String(teams.find((t) => t.id === p.teamId)?.stats.matchesPlayed || 0));
+        const photo = card.querySelector<HTMLImageElement>('[data-f="photo"]');
+        if (photo) {
+          photo.hidden = !p.avatarUrl;
+          photo.onerror = () => { photo.hidden = true; };
+          if (p.avatarUrl) photo.src = getImageUrl(p.avatarUrl).imageUrl;
+        }
+      });
+
+      // Results ticker: live first, then the latest results, then what's next. Built with
+      // textContent because team names are user-entered.
+      const ticker = doc.querySelector<HTMLElement>('[data-dfpl-ticker]');
+      const track = ticker?.querySelector<HTMLElement>('.tk-track');
+      if (ticker && track) {
+        const upcoming = matches.filter((m) => m.status === 'UPCOMING')
+          .sort((a, b) => +new Date(a.date) - +new Date(b.date)).slice(0, 4);
+        const item = (m: (typeof matches)[number], tag: string, mid: string) => {
+          const a = doc.createElement('a');
+          a.href = '/matches';
+          a.target = '_top';
+          if (m.status === 'LIVE') a.className = 'live';
+          const em = doc.createElement('em');
+          const b = doc.createElement('b');
+          em.textContent = tag;
+          b.textContent = mid;
+          a.append(em, teamName(m.homeTeamId), b, teamName(m.awayTeamId));
+          return a;
+        };
+        const score = (m: (typeof matches)[number]) => `${m.homeScore ?? 0}–${m.awayScore ?? 0}`;
+        const items = [
+          ...matches.filter((m) => m.status === 'LIVE').map((m) => item(m, 'Live', score(m))),
+          ...recent.slice(0, 6).map((m) => item(m, 'FT', score(m))),
+          ...upcoming.map((m) => item(m,
+            `${new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}${m.time ? ` · ${m.time}` : ''}`,
+            'v')),
+        ];
+        // a second, hidden copy makes the -50% loop seamless
+        const copies = items.map((a) => {
+          const c = a.cloneNode(true) as HTMLAnchorElement;
+          c.setAttribute('aria-hidden', 'true');
+          c.tabIndex = -1;
+          return c;
+        });
+        track.replaceChildren(...items, ...copies);
+        track.style.setProperty('--dur', `${Math.max(24, items.length * 6)}s`);
+        ticker.hidden = items.length === 0;
+      }
     }
     // section heights may have changed; the document re-measures its scroll anchors on resize
     doc.defaultView?.dispatchEvent(new Event('resize'));
