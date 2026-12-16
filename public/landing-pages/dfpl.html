@@ -943,12 +943,17 @@ body:not(.is-locked) .dribble{ opacity:1; }
 .nav-snd[aria-pressed="true"] .x{ opacity:0; }
 .nav-snd[hidden]{ display:none; }
 .snd-tx{ display:none; }
-/* in the phone menu sheet the toggle becomes a labelled row under the links */
-@media (max-width:1080px){
+/* in the phone menu sheet the toggle becomes a labelled row under the links
+   (the sheet only exists at <=820px; wider, the nav is still one row) */
+@media (max-width:820px){
   .nav-links .nav-snd{ width:auto; height:auto; display:flex; align-items:center; gap:12px; margin-top:26px;
     font-size:11px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; }
   .snd-tx{ display:inline; }
 }
+
+/* small laptops / landscape tablets keep the one-row nav: drop the long league
+   name under the wordmark so the links, sound toggle and burger all fit */
+@media (min-width:821px) and (max-width:1080px){ .brand-tx i{ display:none; } }
 
 /* 11 · kick-off: the centre circle and halfway line, then the curtain opens from the spot */
 @property --hole{ syntax:'<length>'; inherits:false; initial-value:0px; }
