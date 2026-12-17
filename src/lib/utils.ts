@@ -23,3 +23,26 @@ export function getImageUrl(url?: string) {
 export function randomPlaceholderIndex() {
   return (crypto.getRandomValues(new Uint8Array(1))[0] % 4) + 1;
 }
+
+/** Reads an upload as a data URL, shrunk so its longest edge is at most maxEdge px (never enlarged). */
+export async function fileToDataUrl(file: File, maxEdge: number): Promise<string> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
+  if (k === 1) {
+    bmp.close();
+    // already small enough: keep the original bytes rather than re-encoding them
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * k);
+  canvas.height = Math.round(bmp.height * k);
+  canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  // PNG keeps logo transparency; JPEG stays JPEG
+  return file.type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9);
+}

@@ -42,7 +42,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Player, Team } from '@/types';
 import { useData } from '@/hooks/use-data';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn, getImageUrl, randomPlaceholderIndex } from '@/lib/utils';
+import { cn, fileToDataUrl, getImageUrl, randomPlaceholderIndex } from '@/lib/utils';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 
@@ -103,14 +103,12 @@ function PlayerForm({
         form.setError('avatarUrl', { message: 'Only PNG and JPEG files are allowed' });
         return;
       }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const dataUrl = reader.result as string;
+      // photos fill the landing scorer cards (~300x420px); 800 keeps them sharp on 2x screens; full-size data URLs bloat every page that loads players
+      fileToDataUrl(file, 800).then((dataUrl) => {
         setPreview(dataUrl);
         form.setValue('avatarUrl', dataUrl);
         form.clearErrors('avatarUrl');
-      };
-      reader.readAsDataURL(file);
+      }).catch(() => form.setError('avatarUrl', { message: 'Could not read that image' }));
     }
   };
 

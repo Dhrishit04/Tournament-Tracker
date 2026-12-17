@@ -43,7 +43,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Team } from '@/types';
 import { useData } from '@/hooks/use-data';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getImageUrl, randomPlaceholderIndex } from '@/lib/utils';
+import { fileToDataUrl, getImageUrl, randomPlaceholderIndex } from '@/lib/utils';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useSeason } from '@/contexts/season-context';
 import { useToast } from '@/hooks/use-toast';
@@ -92,14 +92,12 @@ function TeamForm({
                 form.setError('logoUrl', { message: 'Only PNG and JPEG files are allowed' });
                 return;
             }
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const dataUrl = reader.result as string;
+            // crests show at up to 160px; 400 keeps them sharp on 2x screens; full-size data URLs bloat every page that loads teams
+            fileToDataUrl(file, 400).then((dataUrl) => {
                 setPreview(dataUrl);
                 form.setValue('logoUrl', dataUrl);
                 form.clearErrors('logoUrl');
-            };
-            reader.readAsDataURL(file);
+            }).catch(() => form.setError('logoUrl', { message: 'Could not read that image' }));
         }
     };
 
