@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -42,7 +42,8 @@ function ScoreDigit({ value, className }: Readonly<{ value: number; className?: 
     );
 }
 
-function MatchCard({ match, onCardClick, teams, isGroupMode, showVenue }: Readonly<{ match: Match, onCardClick: (match: Match) => void, teams: Team[], isGroupMode: boolean, showVenue: boolean }>) {
+// memo: a Firestore update to one match re-renders that card only, not every card on the page
+const MatchCard = memo(function MatchCard({ match, onCardClick, teams, isGroupMode, showVenue }: Readonly<{ match: Match, onCardClick: (matchId: string) => void, teams: Team[], isGroupMode: boolean, showVenue: boolean }>) {
     const homeTeam = teams.find(t => t.id === match.homeTeamId);
     const awayTeam = teams.find(t => t.id === match.awayTeamId);
 
@@ -61,7 +62,7 @@ function MatchCard({ match, onCardClick, teams, isGroupMode, showVenue }: Readon
             className="h-full"
         >
             <Card className="glass-card border-white/5 hover:border-accent/30 hover:shadow-2xl hover:shadow-accent/5 flex flex-col h-full overflow-hidden transition-colors group">
-                <button type="button" className="block w-full flex-grow cursor-pointer text-left" onClick={() => onCardClick(match)}>
+                <button type="button" className="block w-full flex-grow cursor-pointer text-left" onClick={() => onCardClick(match.id)}>
                     <CardHeader className="pb-2 pt-4 px-4">
                         <div className="flex justify-between items-start text-xs text-muted-foreground w-full">
                             <span className="font-bold uppercase tracking-widest text-[9px] opacity-60 group-hover:text-accent transition-colors">{format(new Date(match.date), 'EEE, MMM d')}</span>
@@ -143,7 +144,7 @@ function MatchCard({ match, onCardClick, teams, isGroupMode, showVenue }: Readon
             </Card>
         </motion.div>
     );
-}
+});
 
 const sectionVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -262,7 +263,7 @@ export default function MatchesPage() {
                                                         <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" /> Fixtures
                                                     </div>
                                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-                                                        {upcoming.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={(m) => setSelectedMatchId(m.id)} isGroupMode={true} showVenue={showVenue} />)}
+                                                        {upcoming.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={setSelectedMatchId} isGroupMode={true} showVenue={showVenue} />)}
                                                     </div>
                                                 </div>
                                             )}
@@ -272,7 +273,7 @@ export default function MatchesPage() {
                                                         <div className="w-1.5 h-1.5 rounded-full bg-blue-500" /> Results
                                                     </div>
                                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-                                                        {finished.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={(m) => setSelectedMatchId(m.id)} isGroupMode={true} showVenue={showVenue} />)}
+                                                        {finished.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={setSelectedMatchId} isGroupMode={true} showVenue={showVenue} />)}
                                                     </div>
                                                 </div>
                                             )}
@@ -302,7 +303,7 @@ export default function MatchesPage() {
                                 <div className="mb-12">
                                     <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30 mb-6">Upcoming Fixtures</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-                                        {upcoming.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={(m) => setSelectedMatchId(m.id)} isGroupMode={false} showVenue={showVenue} />)}
+                                        {upcoming.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={setSelectedMatchId} isGroupMode={false} showVenue={showVenue} />)}
                                     </div>
                                 </div>
                             )}
@@ -310,7 +311,7 @@ export default function MatchesPage() {
                                 <div>
                                     <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30 mb-6">Final Results</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-                                        {finished.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={(m) => setSelectedMatchId(m.id)} isGroupMode={false} showVenue={showVenue} />)}
+                                        {finished.map(match => <MatchCard key={match.id} match={match} teams={teams} onCardClick={setSelectedMatchId} isGroupMode={false} showVenue={showVenue} />)}
                                     </div>
                                 </div>
                             )}
